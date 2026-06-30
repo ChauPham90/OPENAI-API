@@ -1,10 +1,28 @@
-.env
-/fontend/package-lock.json
+# dependencies
 /fontend/node_modules
-/backend/package-lock.json
+/fontend/package-lock.json
 /backend/node_modules
+/backend/package-lock.json
+
+# environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 /backend/.env
 
+# testing
+/fontend/coverage
 
+# production
+/fontend/build
 
+# misc
+.DS_Store
+.pnp
+.pnp.js
 
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
