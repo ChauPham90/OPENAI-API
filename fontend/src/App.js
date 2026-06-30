@@ -1,10 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import axios from "axios";
 
 const apiKey = process.env.OPENAI_API_KEY;
 
 function App() {
+   const [error, setError] = useState(null);
+   const [loading, setLoading] = useState(false);
+
    const getMessage = async () => {
+      setError(null);
+      setLoading(true);
       try {
          const response = await axios.post(
             "http://localhost:5000/completion",
@@ -20,7 +25,14 @@ function App() {
          );
          console.log(response.data);
       } catch (error) {
-         console.error("Error:", error);
+         const message =
+            error.response?.data?.error ||
+            error.message ||
+            "An unexpected error occurred";
+         console.error("Error:", message);
+         setError(message);
+      } finally {
+         setLoading(false);
       }
    };
    return (
@@ -37,11 +49,12 @@ function App() {
          <section className="main">
             <h1>Chau GPT</h1>
             <ul className="feed"></ul>
+            {error && <p className="error" style={{ color: "red" }}>{error}</p>}
             <div className="bottom-section">
                <div className="input-container">
                   <input />
                   <div id="submit" onClick={getMessage}>
-                     #
+                     {loading ? "..." : "#"}
                   </div>
                </div>
                <p className="infor">random test about chat GPT</p>
