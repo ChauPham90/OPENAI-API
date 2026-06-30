@@ -1,7 +1,6 @@
 import compression from "compression";
 import cors from "cors";
 import express from "express";
-import { Configuration, OpenAIApi } from "openai";
 import axios from "axios";
 import dotenv from "dotenv/config";
 
@@ -13,6 +12,34 @@ app.use(express.json());
 
 const apiUrl = "https://api.openai.com/v1/chat/completions";
 const apiKey = process.env.OPENAI_API_KEY;
+
+if (!apiKey) {
+   console.warn(
+      "WARNING: OPENAI_API_KEY is not set. API requests will fail.",
+   );
+}
+
+function formatAxiosError(error) {
+   if (error.response) {
+      return {
+         status: error.response.status,
+         message: error.response.data?.error?.message || error.response.statusText,
+         type: "api_error",
+      };
+   }
+   if (error.request) {
+      return {
+         status: 502,
+         message: "No response received from OpenAI API",
+         type: "network_error",
+      };
+   }
+   return {
+      status: 500,
+      message: error.message || "An unexpected error occurred",
+      type: "internal_error",
+   };
+}
 
 app.get("/completion", async (req, res) => {
    const messages = [
@@ -43,10 +70,9 @@ app.get("/completion", async (req, res) => {
       console.log(completion);
       res.status(200).json({ response: completion });
    } catch (error) {
-      console.error("Error:", error.response.data);
-      res.status(500).json({
-         error: "An error occurred while processing the request.",
-      });
+      const { status, message, type } = formatAxiosError(error);
+      console.error("GET /completion error:", { type, status, message });
+      res.status(status).json({ error: message, type });
    }
 });
 
@@ -69,12 +95,11 @@ app.post("/completion", async (req, res) => {
 
       res.send(response.data);
    } catch (error) {
-      console.error("Error:", error);
-      res.status(500).json({
-         error: "An error occurred while processing the request.",
-      });
+      const { status, message, type } = formatAxiosError(error);
+      console.error("POST /completion error:", { type, status, message });
+      res.status(status).json({ error: message, type });
    }
 });
 
-const port = process.env.PORT;
+const port = process.env.PORT || 5000;
 app.listen(port, () => console.log("app listen to port", port));
